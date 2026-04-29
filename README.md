@@ -289,132 +289,148 @@ The JSON response will look like:
 | `time.Now()` | Get the current timestamp |
  
 ---
- 
-## 🏗️ Part 4: Build & Run a Compiled Binary
- 
-One of Go's best features is that it compiles to a single self-contained binary — no runtime, no interpreter needed.
- 
+
+## ⚠️ Part 4: Common Errors & How to Resolve Them
+
+---
+
+### Error: `command not found: go`
+
+```
+bash: go: command not found
+```
+
+**Cause:** Go binary is not in your PATH.
+
+**Fix:**
 ```bash
-# Compile to a binary
-go build -o hello-server api.go
- 
-# Run the binary directly
-./hello-server
+echo 'export PATH=$PATH:/usr/local/go/bin' >> ~/.bashrc
+source ~/.bashrc
+go version
 ```
- 
-The resulting `hello-server` file can be copied to any Linux machine and run without installing Go.
- 
+
 ---
- 
-## 🗂️ Understanding the Project Structure
- 
+
+### Error: `declared and not used`
+
 ```
-hello-go/
-├── go.mod          ← Module definition & dependency list
-├── go.sum          ← Checksums for dependencies (auto-generated)
-├── main.go         ← Version 1: CLI Hello World
-├── server.go       ← Version 2: Simple HTTP server
-└── api.go          ← Version 3: JSON API server
+./main.go:6:2: x declared and not used
 ```
- 
-**Key Go concepts:**
- 
-| Concept | Description |
-|---------|-------------|
-| `package` | Every `.go` file belongs to a package. Executable programs use `package main` |
-| `import` | Bring in standard library or third-party packages |
-| `func` | Define a function |
-| `struct` | Define a custom data type with named fields |
-| `:=` | Short variable declaration (type is inferred automatically) |
-| `go run` | Compile and run without saving a binary |
-| `go build` | Compile and save a binary |
-| `go mod tidy` | Clean up unused dependencies |
- 
----
- 
-## 🛠️ Common Go Commands Reference
- 
-| Command | What it does |
-|---------|--------------|
-| `go run <file>.go` | Compile and run a Go file |
-| `go build` | Compile the project into a binary |
-| `go mod init <name>` | Initialize a new Go module |
-| `go mod tidy` | Add missing / remove unused dependencies |
-| `go get <package>` | Download and add a dependency |
-| `go fmt ./...` | Auto-format all Go files |
-| `go test ./...` | Run all tests |
-| `go vet ./...` | Check for common code mistakes |
-| `go doc <package>` | View documentation for a package |
- 
----
- 
-## 🤖 How to Use AI Throughout This Project
- 
-**For errors:**
-> *"I'm learning Go and got this compile error: [paste error]. I'm on Ubuntu 22.04 with Go 1.22. What does it mean?"*
- 
-**For understanding syntax:**
-> *"In Go, what is the difference between `:=` and `=`? When do I use each one?"*
- 
-**For extending the project:**
-> *"I have a basic Go HTTP server. How do I add a second route `/about` that returns a different HTML page?"*
- 
-**For adding features:**
-> *"How do I read a URL query parameter in Go's `net/http`? For example, `/api/hello?name=Alice` should respond with 'Hello, Alice!'"*
- 
-**For understanding concurrency:**
-> *"Explain Go goroutines like I'm a beginner. Show me a simple example of running two things at the same time."*
- 
----
- 
-## ✅ Verification Checklist
- 
-- [ ] `go version` prints a version number
-- [ ] `go run main.go` prints `Hello, World!` in the terminal
-- [ ] `go run server.go` starts a server and the browser shows the page
-- [ ] `go run api.go` works and `/api/hello` returns JSON
-- [ ] `go build -o hello-server api.go` creates a binary file
-- [ ] `./hello-server` runs the binary successfully
----
- 
-## 🚀 Stretch Challenge (Optional)
- 
-Once your Hello World is working, try adding this to `api.go`:
- 
-**Accept a name via query parameter:**
- 
+
+**Cause:** Go does not allow unused variables — it's a compile error, not a warning.
+
+**Fix:** Remove the variable or explicitly discard it:
 ```go
-func helloAPI(w http.ResponseWriter, r *http.Request) {
-    w.Header().Set("Content-Type", "application/json")
- 
-    name := r.URL.Query().Get("name")
-    if name == "" {
-        name = "World"
-    }
- 
-    response := Response{
-        Message:   "Hello, " + name + "!",
-        Timestamp: time.Now().Format(time.RFC3339),
-        Status:    "ok",
-    }
- 
-    json.NewEncoder(w).Encode(response)
-}
+_ = x  // discard the value
 ```
- 
-Now test it:
-- http://localhost:8080/api/hello → `"Hello, World!"`
-- http://localhost:8080/api/hello?name=Alice → `"Hello, Alice!"`
+
 ---
- 
-## 📚 Next Steps & Resources
- 
-1. **Go Tour** — https://go.dev/tour — Interactive browser-based Go tutorial (official)
-2. **Go by Example** — https://gobyexample.com — Short, focused code examples for every Go concept
-3. **Effective Go** — https://go.dev/doc/effective_go — Official guide to writing idiomatic Go
-4. **Go Standard Library** — https://pkg.go.dev/std — Documentation for every built-in package
-5. **Gin Framework** — https://gin-gonic.com — Popular Go web framework, the next step after `net/http`
+
+### Error: `imported and not used`
+
+```
+./main.go:4:2: "fmt" imported and not used
+```
+
+**Cause:** Same rule applies to imports — unused ones won't compile.
+
+**Fix:** Remove the unused import from your file.
+
 ---
- 
-*Generated as part of an AI-assisted learning assignment. Language: Go 1.22+. OS: Ubuntu 22.04 / cross-platform.*
- 
+
+### Error: `no required module provides package`
+
+```
+no required module provides package github.com/some/pkg
+```
+
+**Cause:** External package hasn't been downloaded yet.
+
+**Fix:**
+```bash
+go get github.com/some/pkg
+# or clean up all dependencies at once
+go mod tidy
+```
+
+---
+
+### Error: `listen tcp :8080: bind: address already in use`
+
+```
+listen tcp :8080: bind: address already in use
+```
+
+**Cause:** Another process is already using port 8080.
+
+**Fix:**
+```bash
+# Find the process using port 8080
+lsof -i :8080
+kill -9 <PID>
+
+# Or just change the port in your code
+http.ListenAndServe(":9090", nil)
+```
+
+---
+
+### Error: `go.mod file not found`
+
+```
+go: go.mod file not found in current directory or any parent directory
+```
+
+**Cause:** Running `go run` outside of an initialized module.
+
+**Fix:**
+```bash
+go mod init your-module-name
+```
+
+---
+
+### Error: type mismatch / `cannot use X as type Y`
+
+**Cause:** Go is strictly typed — implicit type conversion doesn't exist.
+
+**Fix:** Convert explicitly:
+```go
+var x int = 42
+var y float64 = float64(x)
+```
+
+---
+
+## 📚 Part 5: Reference Resources
+
+### Official
+
+| Resource | URL |
+|----------|-----|
+| Go Official Site | https://go.dev |
+| Download Go | https://go.dev/dl/ |
+| Standard Library Docs | https://pkg.go.dev/std |
+| Go Module Reference | https://go.dev/ref/mod |
+| Effective Go (style guide) | https://go.dev/doc/effective_go |
+| Go Tour (interactive) | https://go.dev/tour/ |
+| Go Playground | https://play.golang.org |
+
+### Learning
+
+| Resource | URL |
+|----------|-----|
+| Go by Example | https://gobyexample.com |
+| Learn Go with Tests | https://quii.gitbook.io/learn-go-with-tests |
+| Go Bootcamp (free book) | https://www.golangbootcamp.com |
+| Gophercises (exercises) | https://gophercises.com |
+
+### Community
+
+| Resource | URL |
+|----------|-----|
+| r/golang | https://reddit.com/r/golang |
+| Gopher Slack | https://gophers.slack.com |
+| Go Forum | https://forum.golangbridge.org |
+
+---
